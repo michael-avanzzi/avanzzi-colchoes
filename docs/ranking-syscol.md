@@ -71,4 +71,5 @@ Tela **Entregas** (`/entregas`): vendedor vê só os pedidos dele; Logística, g
 ## Avisos da loja
 
 - **Meta do dia da loja** e **meta do mês da loja**: pop-up com confete nas telas Ranking e TV (a do mês com troféu e fanfarra), uma vez por tela, antes dos avisos de vendedores.
+- Meta do dia do vendedor: pop-up e notificação aos 100% e de novo aos 200%, 300%... (quem pula direto para 300% recebe só o de 300%).
 - A mesma notícia vai uma única vez por notificação para vendedores, gerentes e administradores (TV e Logística não recebem push; a TV mostra o pop-up).

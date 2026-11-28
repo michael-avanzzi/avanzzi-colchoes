@@ -132,6 +132,23 @@ describe('detectarAvisos', () => {
     expect(detectarAvisos(ranking([bateu]), '2', vistas).avisos).toEqual([])
   })
 
+  it('comemora de novo aos 200% e 300%, sem repetir nível já visto', () => {
+    const v = (hoje: number) => vendedor({ posicao: 1, vendedor_id: '2', valor: 9000, hoje_valor: hoje, meta_diaria: 2500 })
+    const vistas = new Set<string>()
+    const a1 = detectarAvisos(ranking([v(2600)]), '2', vistas).avisos
+    expect(a1.map((a) => a.chave)).toEqual(['meta:2026-11-23:2'])
+    a1.forEach((a) => vistas.add(a.chave))
+    expect(detectarAvisos(ranking([v(4999)]), '2', vistas).avisos).toEqual([])
+    const a2 = detectarAvisos(ranking([v(5000)]), '2', vistas).avisos
+    expect(a2.map((a) => [a.chave, a.tipo === 'meta' && a.nivel])).toEqual([['meta:2026-11-23:2:x2', 2]])
+    a2.forEach((a) => vistas.add(a.chave))
+    // venda cancelada baixa para 150%: não volta a comemorar os 100%
+    expect(detectarAvisos(ranking([v(3800)]), '2', vistas).avisos).toEqual([])
+    // primeira vez que a tela abre já em 300%: um aviso só, de 300%
+    const a3 = detectarAvisos(ranking([v(7600)]), '2', new Set()).avisos
+    expect(a3.map((a) => a.chave)).toEqual(['meta:2026-11-23:2:x3'])
+  })
+
   it('comemora a meta do dia e a do mês da loja uma vez por tela', () => {
     const dados = ranking([
       vendedor({ posicao: 1, vendedor_id: '2', valor: 5000, hoje_valor: 1500 }),

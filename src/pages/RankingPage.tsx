@@ -71,7 +71,7 @@ export function RankingPage() {
     if (tipo === 'lider') setAvisoTeste({ tipo, vendedor: v, chave })
     else {
       const meta = v.meta_diaria && v.meta_diaria > 0 ? v.meta_diaria : 5000
-      setAvisoTeste({ tipo, vendedor: { ...v, meta_diaria: meta, hoje_valor: Math.max(v.hoje_valor, meta) }, chave })
+      setAvisoTeste({ tipo, vendedor: { ...v, meta_diaria: meta, hoje_valor: Math.max(v.hoje_valor, meta) }, chave, nivel: 1 })
     }
   }
 

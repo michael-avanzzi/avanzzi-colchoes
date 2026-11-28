@@ -79,9 +79,18 @@ export function bateuMetaDoDia(v: Pick<VendedorRanking, 'hoje_valor' | 'meta_dia
 
 export type AvisoRanking =
   | { tipo: 'lider'; vendedor: VendedorRanking; chave: string }
-  | { tipo: 'meta'; vendedor: VendedorRanking; chave: string }
+  | { tipo: 'meta'; vendedor: VendedorRanking; chave: string; /** 1 = 100% da meta, 2 = 200%... */ nivel: number }
   | { tipo: 'loja_dia'; valor: number; meta: number; chave: string }
   | { tipo: 'loja_mes'; valor: number; meta: number; chave: string }
+
+/** Quantas vezes a meta do dia foi batida: 1 = 100%, 2 = 200%... */
+export function nivelDaMeta(valor: number, meta: number) {
+  return meta > 0 ? Math.floor(valor / meta) : 0
+}
+
+function chaveMeta(hoje: string, vendedorId: string, nivel: number) {
+  return nivel <= 1 ? `meta:${hoje}:${vendedorId}` : `meta:${hoje}:${vendedorId}:x${nivel}`
+}
 
 /** Vendido hoje pela loja (soma das vendas de hoje de cada vendedor). */
 export function vendidoHojeLoja(dados: Pick<RankingVendas, 'vendedores'>) {
@@ -91,7 +100,7 @@ export function vendidoHojeLoja(dados: Pick<RankingVendas, 'vendedores'>) {
 /**
  * Avisos para mostrar na tela, comparando com o que esta tela já viu:
  * - "lider": o 1º lugar do período mudou desde a última atualização;
- * - "meta": um vendedor bateu a meta do dia e esta tela ainda não comemorou;
+ * - "meta": um vendedor bateu a meta do dia (100%, de novo aos 200%, 300%...) e esta tela ainda não comemorou;
  * - "loja_dia" / "loja_mes": a loja bateu a meta do dia / do mês (uma vez por tela).
  * O primeiro carregamento de um período só registra o líder, sem aviso.
  */
@@ -106,8 +115,11 @@ export function detectarAvisos(
     avisos.push({ tipo: 'lider', vendedor: lider, chave: `lider:${dados.periodo.inicio}:${lider.vendedor_id}` })
   }
   for (const v of dados.vendedores) {
-    const chave = `meta:${dados.hoje}:${v.vendedor_id}`
-    if (bateuMetaDoDia(v) && !metasJaVistas.has(chave)) avisos.push({ tipo: 'meta', vendedor: v, chave })
+    if (!bateuMetaDoDia(v)) continue
+    const nivel = nivelDaMeta(v.hoje_valor, v.meta_diaria as number)
+    // Já comemorou este nível ou um maior (venda cancelada pode baixar o nível): não repete.
+    const visto = Array.from({ length: 20 }, (_, i) => chaveMeta(dados.hoje, v.vendedor_id, nivel + i)).some((c) => metasJaVistas.has(c))
+    if (!visto) avisos.push({ tipo: 'meta', vendedor: v, chave: chaveMeta(dados.hoje, v.vendedor_id, nivel), nivel })
   }
   // Metas da loja primeiro (a do mês antes da do dia): são as notícias maiores.
   const loja: AvisoRanking[] = []

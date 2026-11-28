@@ -4,7 +4,7 @@
  * Chamada a cada 2 minutos pelo pg_cron (supabase/agendar_syscol.sql), com o
  * cabeçalho x-segredo. fn_reservar_avisos_vendas() devolve, uma única vez:
  *   - "lider": alguém assumiu o 1º lugar do mês;
- *   - "meta":  um vendedor bateu a meta do dia;
+ *   - "meta":  um vendedor bateu a meta do dia (de novo aos 200%, 300%...);
  *   - "loja_dia" / "loja_mes": a loja bateu a meta do dia / do mês.
  * Cada aviso vai para todos os aparelhos inscritos (push_inscricoes) de usuários
  * ativos. Usa as mesmas chaves VAPID dos lembretes de agendamento.
@@ -21,6 +21,8 @@ type Aviso = {
   nome: string;
   valor: number;
   meta?: number;
+  /** Meta do vendedor: 1 = 100%, 2 = 200%... */
+  nivel?: number;
 };
 
 type Inscricao = { id: number; endpoint: string; p256dh: string; auth: string };
@@ -71,6 +73,15 @@ function mensagem(a: Aviso) {
       title: "Novo 1º lugar no ranking",
       body: `${primeiroNome(a.nome)} assumiu a liderança de ${mes.format(new Date())} com ${moeda.format(a.valor)}.`,
       tag: "ranking-lider",
+      url: "/ranking",
+    };
+  }
+  const nivel = a.nivel ?? 1;
+  if (nivel > 1) {
+    return {
+      title: `${nivel * 100}% da meta do dia!`,
+      body: `${primeiroNome(a.nome)} bateu ${nivel * 100}% da meta de hoje: ${moeda.format(a.valor)} de ${moeda.format(a.meta ?? 0)}.`,
+      tag: `ranking-meta-${a.vendedor_id}`,
       url: "/ranking",
     };
   }

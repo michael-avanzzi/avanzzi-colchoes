@@ -96,14 +96,19 @@ export function CartaoAviso({ aviso, onFechar }: { aviso: AvisoRanking; onFechar
 
   const v = aviso.vendedor
   const lider = aviso.tipo === 'lider'
+  const nivel = aviso.tipo === 'meta' ? aviso.nivel : 1
   return (
     <div className="rk-aviso-fundo" role="alertdialog" aria-labelledby="rk-aviso-titulo" onClick={onFechar}>
       <div className={`rk-aviso ${lider ? '' : 'rk-aviso-meta'}`} onClick={(e) => e.stopPropagation()}>
         <Confete />
         <Avatar nome={v.nome} fotoPath={v.foto_path} tamanho={140} className="rk-foto" />
-        <p className="rk-aviso-chamada">{lider ? 'Novo 1º lugar' : 'Meta do dia batida'}</p>
+        <p className="rk-aviso-chamada">{lider ? 'Novo 1º lugar' : nivel > 1 ? `${nivel * 100}% da meta do dia` : 'Meta do dia batida'}</p>
         <h2 id="rk-aviso-titulo" className="rk-aviso-titulo">
-          {lider ? `${primeiroNome(v.nome)} assumiu a liderança!` : `${primeiroNome(v.nome)} bateu a meta de hoje!`}
+          {lider
+            ? `${primeiroNome(v.nome)} assumiu a liderança!`
+            : nivel > 1
+              ? `${primeiroNome(v.nome)} bateu ${nivel * 100}% da meta de hoje!`
+              : `${primeiroNome(v.nome)} bateu a meta de hoje!`}
         </h2>
         <p className="rk-aviso-texto">
           {lider
