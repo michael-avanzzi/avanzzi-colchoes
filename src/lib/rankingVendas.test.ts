@@ -115,7 +115,8 @@ describe('detectarAvisos', () => {
   it('avisa quando o líder muda', () => {
     const r = detectarAvisos(ranking([ana, bia]), '3', new Set())
     expect(r.avisos.map((a) => a.tipo)).toEqual(['lider'])
-    expect(r.avisos[0].vendedor.nome).toBe('Ana')
+    const a = r.avisos[0]
+    expect(a.tipo === 'lider' && a.vendedor.nome).toBe('Ana')
   })
 
   it('líder com zero vendas não conta', () => {
@@ -129,6 +130,19 @@ describe('detectarAvisos', () => {
     expect(primeira.avisos.map((a) => a.chave)).toEqual(['meta:2026-11-23:2'])
     const vistas = new Set(primeira.avisos.map((a) => a.chave))
     expect(detectarAvisos(ranking([bateu]), '2', vistas).avisos).toEqual([])
+  })
+
+  it('comemora a meta do dia e a do mês da loja uma vez por tela', () => {
+    const dados = ranking([
+      vendedor({ posicao: 1, vendedor_id: '2', valor: 5000, hoje_valor: 1500 }),
+      vendedor({ posicao: 2, vendedor_id: '3', valor: 4000, hoje_valor: 1000 }),
+    ])
+    dados.mes = { ...dados.mes, meta: 9000, valor: 9000, meta_dia_loja: 2500 }
+    const r = detectarAvisos(dados, '2', new Set())
+    expect(r.avisos.map((a) => a.chave)).toEqual(['loja_mes:2026-11-01', 'loja_dia:2026-11-23'])
+    expect(detectarAvisos(dados, '2', new Set(r.avisos.map((a) => a.chave))).avisos).toEqual([])
+    dados.mes = { ...dados.mes, meta: 9001, meta_dia_loja: 2501 }
+    expect(detectarAvisos(dados, '2', new Set()).avisos).toEqual([])
   })
 
   it('sem meta definida não comemora', () => {

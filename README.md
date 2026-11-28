@@ -42,6 +42,7 @@ As migrações ficam em `supabase/migrations`, em ordem de nome:
 | `20261127_14_papel_logistica.sql` | Papel Logística |
 | `20261127_15_entregas.sql` | Semana de entregas: data da minuta (ou a prometida), cliente, endereço, carga e itens; vendedor vê só as suas |
 | `20261127_16_entregas_estoque.sql` | Estoque por item (saldo livre no depósito) e todas as entregas atrasadas |
+| `20261128_17_avisos_meta_loja.sql` | Notificação quando a loja bate a meta do dia e a do mês |
 
 ## Testes
 

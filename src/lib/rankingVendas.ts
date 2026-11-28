@@ -80,11 +80,19 @@ export function bateuMetaDoDia(v: Pick<VendedorRanking, 'hoje_valor' | 'meta_dia
 export type AvisoRanking =
   | { tipo: 'lider'; vendedor: VendedorRanking; chave: string }
   | { tipo: 'meta'; vendedor: VendedorRanking; chave: string }
+  | { tipo: 'loja_dia'; valor: number; meta: number; chave: string }
+  | { tipo: 'loja_mes'; valor: number; meta: number; chave: string }
+
+/** Vendido hoje pela loja (soma das vendas de hoje de cada vendedor). */
+export function vendidoHojeLoja(dados: Pick<RankingVendas, 'vendedores'>) {
+  return dados.vendedores.reduce((s, v) => s + v.hoje_valor, 0)
+}
 
 /**
  * Avisos para mostrar na tela, comparando com o que esta tela já viu:
  * - "lider": o 1º lugar do período mudou desde a última atualização;
- * - "meta": um vendedor bateu a meta do dia e esta tela ainda não comemorou.
+ * - "meta": um vendedor bateu a meta do dia e esta tela ainda não comemorou;
+ * - "loja_dia" / "loja_mes": a loja bateu a meta do dia / do mês (uma vez por tela).
  * O primeiro carregamento de um período só registra o líder, sem aviso.
  */
 export function detectarAvisos(
@@ -101,6 +109,20 @@ export function detectarAvisos(
     const chave = `meta:${dados.hoje}:${v.vendedor_id}`
     if (bateuMetaDoDia(v) && !metasJaVistas.has(chave)) avisos.push({ tipo: 'meta', vendedor: v, chave })
   }
+  // Metas da loja primeiro (a do mês antes da do dia): são as notícias maiores.
+  const loja: AvisoRanking[] = []
+  const metaDia = dados.mes.meta_dia_loja
+  const hoje = vendidoHojeLoja(dados)
+  const chaveDia = `loja_dia:${dados.hoje}`
+  if (metaDia && metaDia > 0 && hoje >= metaDia && !metasJaVistas.has(chaveDia)) {
+    loja.push({ tipo: 'loja_dia', valor: hoje, meta: metaDia, chave: chaveDia })
+  }
+  const metaMes = dados.mes.meta
+  const chaveMes = `loja_mes:${dados.mes.inicio}`
+  if (metaMes && metaMes > 0 && dados.mes.valor >= metaMes && !metasJaVistas.has(chaveMes)) {
+    loja.unshift({ tipo: 'loja_mes', valor: dados.mes.valor, meta: metaMes, chave: chaveMes })
+  }
+  avisos.unshift(...loja)
   return { avisos, lider: lider?.vendedor_id ?? null }
 }
 

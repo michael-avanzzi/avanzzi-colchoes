@@ -560,6 +560,24 @@
   border-color: #3ccf7a;
 }
 
+.rk-aviso-loja {
+  border-color: #ffd166;
+}
+
+.rk-aviso-loja .rk-aviso-chamada {
+  color: #ffd166;
+}
+
+.rk-aviso-loja-mes {
+  border-width: 4px;
+  background: radial-gradient(circle at 50% 0%, #4a1020 0%, var(--preto) 65%);
+}
+
+.rk-aviso-trofeu {
+  font-size: clamp(4rem, 12vw, 6.5rem);
+  line-height: 1;
+}
+
 .rk-aviso .rk-foto {
   box-shadow: 0 0 0 5px var(--preto), 0 0 0 9px var(--marca-clara);
 }

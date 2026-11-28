@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { detectarAvisos, primeiroNome, type AvisoRanking } from '../../lib/rankingVendas'
+import { detectarAvisos, nomeDoMes, primeiroNome, type AvisoRanking } from '../../lib/rankingVendas'
 import { tocarLideranca, tocarMeta } from '../../lib/sons'
 import type { RankingVendas } from '../../services/ranking.service'
 import { Avatar } from '../ui/Avatar'
@@ -26,8 +26,9 @@ function gravar(chave: string, valor: unknown) {
 }
 
 /**
- * Mostra na tela um aviso grande quando alguém assume o 1º lugar do período
- * ou bate a meta do dia. Cada tela comemora cada meta uma vez por dia.
+ * Mostra na tela um aviso grande quando alguém assume o 1º lugar do período,
+ * bate a meta do dia, ou quando a loja bate a meta do dia ou do mês.
+ * Cada tela comemora cada meta uma vez.
  */
 export function AvisosRanking({ dados }: { dados: RankingVendas | null }) {
   const [fila, setFila] = useState<AvisoRanking[]>([])
@@ -37,13 +38,16 @@ export function AvisosRanking({ dados }: { dados: RankingVendas | null }) {
     if (!dados) return
     const chaveLider = `avanzzi.ranking.lider.${dados.periodo.inicio}.${dados.periodo.fim}`
     const chaveMetas = `avanzzi.ranking.metas.${dados.hoje}`
-    if (!vistos.current) vistos.current = new Set(ler<string[]>(chaveMetas, []))
+    const chaveMes = `avanzzi.ranking.lojames.${dados.mes.inicio}`
+    if (!vistos.current) vistos.current = new Set([...ler<string[]>(chaveMetas, []), ...ler<string[]>(chaveMes, [])])
 
     const { avisos, lider } = detectarAvisos(dados, ler<string | null>(chaveLider, null), vistos.current)
     if (lider) gravar(chaveLider, lider)
     if (avisos.length === 0) return
-    for (const a of avisos) if (a.tipo === 'meta') vistos.current.add(a.chave)
-    gravar(chaveMetas, [...vistos.current].filter((c) => c.startsWith(`meta:${dados.hoje}:`)))
+    for (const a of avisos) if (a.tipo !== 'lider') vistos.current.add(a.chave)
+    const todas = [...vistos.current]
+    gravar(chaveMetas, todas.filter((c) => c.startsWith(`meta:${dados.hoje}:`) || c === `loja_dia:${dados.hoje}`))
+    gravar(chaveMes, todas.filter((c) => c === `loja_mes:${dados.mes.inicio}`))
     setFila((f) => [...f, ...avisos])
   }, [dados])
 
@@ -60,14 +64,38 @@ export function AvisosRanking({ dados }: { dados: RankingVendas | null }) {
 }
 
 export function CartaoAviso({ aviso, onFechar }: { aviso: AvisoRanking; onFechar: () => void }) {
-  const v = aviso.vendedor
-  const lider = aviso.tipo === 'lider'
-
-  // Som combinando com o aviso: fanfarra para o novo líder, carrilhão para a meta do dia.
+  // Som combinando com o aviso: fanfarra para o novo líder e a meta do mês, carrilhão para as metas do dia.
   useEffect(() => {
-    if (aviso.tipo === 'lider') tocarLideranca()
+    if (aviso.tipo === 'lider' || aviso.tipo === 'loja_mes') tocarLideranca()
     else tocarMeta()
   }, [aviso.chave, aviso.tipo])
+
+  if (aviso.tipo === 'loja_dia' || aviso.tipo === 'loja_mes') {
+    const mes = aviso.tipo === 'loja_mes'
+    const pct = Math.round((100 * aviso.valor) / aviso.meta)
+    return (
+      <div className="rk-aviso-fundo" role="alertdialog" aria-labelledby="rk-aviso-titulo" onClick={onFechar}>
+        <div className={`rk-aviso rk-aviso-loja ${mes ? 'rk-aviso-loja-mes' : ''}`} onClick={(e) => e.stopPropagation()}>
+          <Confete />
+          <span className="rk-aviso-trofeu" aria-hidden>{mes ? '🏆' : '🎯'}</span>
+          <p className="rk-aviso-chamada">{mes ? 'Meta do mês batida' : 'Meta da loja de hoje'}</p>
+          <h2 id="rk-aviso-titulo" className="rk-aviso-titulo">
+            {mes ? `A loja bateu a meta de ${nomeDoMes(aviso.chave.slice(9))}!` : 'A loja bateu a meta de hoje!'}
+          </h2>
+          <p className="rk-aviso-texto">
+            {moeda.format(aviso.valor)} de {moeda.format(aviso.meta)} · {pct}%
+          </p>
+          <p className="rk-aviso-texto">Parabéns, equipe! 👏</p>
+          <button type="button" className="botao botao-primario" onClick={onFechar} autoFocus>
+            Fechar
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const v = aviso.vendedor
+  const lider = aviso.tipo === 'lider'
   return (
     <div className="rk-aviso-fundo" role="alertdialog" aria-labelledby="rk-aviso-titulo" onClick={onFechar}>
       <div className={`rk-aviso ${lider ? '' : 'rk-aviso-meta'}`} onClick={(e) => e.stopPropagation()}>

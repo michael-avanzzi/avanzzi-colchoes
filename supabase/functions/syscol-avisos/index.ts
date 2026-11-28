@@ -4,7 +4,8 @@
  * Chamada a cada 2 minutos pelo pg_cron (supabase/agendar_syscol.sql), com o
  * cabeçalho x-segredo. fn_reservar_avisos_vendas() devolve, uma única vez:
  *   - "lider": alguém assumiu o 1º lugar do mês;
- *   - "meta":  um vendedor bateu a meta do dia.
+ *   - "meta":  um vendedor bateu a meta do dia;
+ *   - "loja_dia" / "loja_mes": a loja bateu a meta do dia / do mês.
  * Cada aviso vai para todos os aparelhos inscritos (push_inscricoes) de usuários
  * ativos. Usa as mesmas chaves VAPID dos lembretes de agendamento.
  *
@@ -15,7 +16,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 type Aviso = {
-  tipo: "lider" | "meta";
+  tipo: "lider" | "meta" | "loja_dia" | "loja_mes";
   vendedor_id: string;
   nome: string;
   valor: number;
@@ -49,6 +50,22 @@ function primeiroNome(nome: string) {
 }
 
 function mensagem(a: Aviso) {
+  if (a.tipo === "loja_mes") {
+    return {
+      title: "🏆 A loja bateu a meta do mês!",
+      body: `Meta de ${mes.format(new Date())} batida: ${moeda.format(a.valor)} de ${moeda.format(a.meta ?? 0)}. Parabéns, equipe!`,
+      tag: "ranking-loja-mes",
+      url: "/ranking",
+    };
+  }
+  if (a.tipo === "loja_dia") {
+    return {
+      title: "🎯 A loja bateu a meta de hoje!",
+      body: `${moeda.format(a.valor)} vendidos hoje, meta de ${moeda.format(a.meta ?? 0)}. Bora pra cima!`,
+      tag: "ranking-loja-dia",
+      url: "/ranking",
+    };
+  }
   if (a.tipo === "lider") {
     return {
       title: "Novo 1º lugar no ranking",

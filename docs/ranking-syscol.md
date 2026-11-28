@@ -7,7 +7,7 @@ Página **Ranking** do app (`/ranking`) e tela cheia para a TV da sala de vendas
 ```
 Syscol ── webhook "Pedido de Venda" ──▶ Edge Function syscol-webhook ──▶ syscol.webhook_eventos ──(gatilho)──▶ syscol.pedidos
 Syscol ── API (a cada 10 min) ◀────── Edge Function syscol-sync ──▶ syscol.api_linhas ──▶ syscol_aplicar_api()
-pg_cron (a cada 2 min) ──▶ Edge Function syscol-avisos ──▶ Web Push (novo 1º lugar, meta do dia batida)
+pg_cron (a cada 2 min) ──▶ Edge Function syscol-avisos ──▶ Web Push (novo 1º lugar, meta do dia batida, loja bateu a meta do dia ou do mês)
 ```
 
 - O app só lê por `rpc_ranking_vendas`. O schema `syscol` não é acessível pelo navegador.
@@ -67,3 +67,8 @@ Tela **Entregas** (`/entregas`): vendedor vê só os pedidos dele; Logística, g
 - **Estoque do item:** "Em estoque" / "Na carga" / "Entregue"; "Tem no estoque (N livre)" = saldo do depósito menos reservado (o saldo livre é por produto e compartilhado entre pedidos); "Sem estoque · fábrica dd/mm" ou "sem pedido de compra".
 - Situação dos itens (`pedidos_itens.entrega`) inferida: 1 disponível, 2 aguardando fabricar, 7 brinde, 16 em carga. **Confirmar com a Fábrica de Sistemas.**
 - Tabelas da API usadas: minuta, cargas, estoque_posicao, pedidocompra, pedidocompra_itens, clientes (sincronizadas pelo `syscol-sync`).
+
+## Avisos da loja
+
+- **Meta do dia da loja** e **meta do mês da loja**: pop-up com confete nas telas Ranking e TV (a do mês com troféu e fanfarra), uma vez por tela, antes dos avisos de vendedores.
+- A mesma notícia vai uma única vez por notificação para vendedores, gerentes e administradores (TV e Logística não recebem push; a TV mostra o pop-up).
