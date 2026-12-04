@@ -780,3 +780,373 @@ html.rk-tv-ativo body {
   color: var(--preto);
   font-weight: 700;
 }
+
+/* ---------- Modo corrida ---------- */
+/* Cada linha fica no mesmo lugar do DOM e desliza (translateY) para a posição
+ * nova. Quem ultrapassa sobe por cima das outras linhas, cresce e brilha. */
+
+.cr-tela {
+  --ouro: #f5c542;
+  --prata: #c9ced6;
+  --bronze: #d48a4f;
+  --sobe: #3ccf7a;
+  --desce: #ff5a5f;
+  --tempo: 1.1s;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.cr-status {
+  display: flex;
+  justify-content: center;
+  flex: 1;
+}
+
+.cr-replay,
+.cr-aovivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 1em;
+  border-radius: 999px;
+  font-size: 1.1em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cr-replay {
+  background: rgb(245 197 66 / 15%);
+  color: var(--ouro);
+}
+
+.cr-replay strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-aovivo {
+  background: rgb(255 59 48 / 16%);
+  color: #ff6b62;
+}
+
+.cr-ponto {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #ff3b30;
+}
+
+.cr-pista {
+  position: relative;
+  flex: 1;
+  min-height: calc(var(--n) * 64px);
+}
+
+.cr-linha {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% / var(--n));
+  padding: 0.3em 0;
+  z-index: 1;
+  transition: transform var(--tempo) cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+
+.cr-subiu {
+  z-index: 3;
+}
+
+.cr-caiu {
+  z-index: 0;
+}
+
+.cr-cartao {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  height: 100%;
+  padding: 0 1.2em 0 0.6em;
+  background: linear-gradient(90deg, #1d1d1d, #151515);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+}
+
+.cr-pos {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 2.4em;
+  height: 70%;
+  max-height: 3em;
+  border-radius: 12px;
+  background: #2a2a2a;
+  color: var(--texto-suave);
+  font-size: 1.5em;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-pos-1 .cr-pos {
+  background: var(--ouro);
+  color: #2b2100;
+}
+
+.cr-pos-2 .cr-pos {
+  background: var(--prata);
+  color: #1d2026;
+}
+
+.cr-pos-3 .cr-pos {
+  background: var(--bronze);
+  color: #2a1404;
+}
+
+.cr-linha .avatar.cr-foto {
+  flex: none;
+  width: auto !important;
+  height: 78% !important;
+  max-height: 5em;
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 3px #0d0d0d, 0 0 0 5px var(--borda);
+}
+
+.cr-lider .avatar.cr-foto {
+  box-shadow: 0 0 0 3px #0d0d0d, 0 0 0 6px var(--ouro);
+}
+
+.cr-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+  flex: 1;
+  min-width: 0;
+}
+
+.cr-nome {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  font-size: 1.35em;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.cr-nome > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-coroa {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--ouro);
+}
+
+.cr-var {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0.05em 0.45em 0.05em 0.2em;
+  border-radius: 999px;
+  font-size: 0.7em;
+  font-weight: 900;
+}
+
+.cr-var svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.cr-var-sobe {
+  background: rgb(60 207 122 / 16%);
+  color: var(--sobe);
+}
+
+.cr-var-desce {
+  background: rgb(255 90 95 / 16%);
+  color: var(--desce);
+}
+
+.cr-trilho {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.cr-barra {
+  flex: none;
+  width: calc((100% - 8em) * var(--p));
+  min-width: 4px;
+  height: 0.9em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6d1a2c, var(--marca-clara));
+  transition: width var(--tempo) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.cr-lider .cr-barra {
+  background: linear-gradient(90deg, #8a6a00, var(--ouro));
+  box-shadow: 0 0 18px rgb(245 197 66 / 35%);
+}
+
+.cr-valor {
+  flex: none;
+  font-size: 1.25em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Rodadas (dias do mês) no rodapé */
+.cr-rodadas {
+  display: flex;
+  gap: 4px;
+}
+
+.cr-rodada {
+  flex: 1;
+  padding: 0.25em 0;
+  border-radius: 6px;
+  background: #1f1f1f;
+  color: #555;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.3s, color 0.3s;
+}
+
+.cr-rodada-feita {
+  background: #3a1520;
+  color: #d9a3ae;
+}
+
+.cr-rodada-atual {
+  background: var(--marca-clara);
+  color: #fff;
+}
+
+/* Letreiro da ultrapassagem (canto inferior) */
+.cr-letreiro {
+  position: fixed;
+  left: clamp(16px, 2vw, 40px);
+  bottom: clamp(56px, 6vh, 90px);
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 55%);
+  font-size: 1.5em;
+}
+
+.cr-letreiro-tag {
+  display: flex;
+  align-items: center;
+  padding: 0.5em 0.9em;
+  background: var(--sobe);
+  color: #04210f;
+  font-size: 0.7em;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cr-letreiro-lider .cr-letreiro-tag {
+  background: var(--ouro);
+  color: #2b2100;
+}
+
+.cr-letreiro-texto {
+  padding: 0.5em 1em;
+  background: #f5f5f5;
+  color: #111;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-tela {
+    --tempo: 0.01s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cr-ponto {
+    animation: cr-pisca 1.2s ease-in-out infinite;
+  }
+
+  .cr-subiu .cr-cartao {
+    animation: cr-passa var(--tempo) ease-in-out, cr-brilho 1.8s ease-out;
+  }
+
+  .cr-caiu .cr-cartao {
+    animation: cr-perde 1.4s ease-out;
+  }
+
+  .cr-letreiro {
+    animation: cr-entra 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2), cr-sai 0.4s ease-in 4.6s forwards;
+  }
+
+  .cr-letreiro-tag {
+    animation: cr-tag 0.7s ease-out 0.25s both;
+  }
+
+  @keyframes cr-pisca {
+    50% { opacity: 0.25; }
+  }
+
+  @keyframes cr-passa {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.045) translateX(1.2%); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes cr-brilho {
+    0%, 60% { border-color: var(--sobe); box-shadow: 0 0 0 2px var(--sobe), 0 0 40px rgb(60 207 122 / 55%); }
+    100% { border-color: var(--borda); box-shadow: none; }
+  }
+
+  @keyframes cr-perde {
+    0%, 50% { border-color: rgb(255 90 95 / 70%); opacity: 0.7; }
+    100% { border-color: var(--borda); opacity: 1; }
+  }
+
+  @keyframes cr-entra {
+    from { transform: translateX(-110%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes cr-sai {
+    to { transform: translateX(-110%); opacity: 0; }
+  }
+
+  @keyframes cr-tag {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
+
+@media (max-width: 640px) {
+  .cr-status {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .cr-cartao {
+    gap: 0.6em;
+    padding-right: 0.8em;
+  }
+
+  .cr-barra {
+    width: calc((100% - 6.5em) * var(--p));
+  }
+
+  .cr-letreiro {
+    font-size: 1.05em;
+  }
+}

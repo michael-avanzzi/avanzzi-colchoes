@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Info, MessageCircle, RefreshCw, Settings, Target, Tv } from 'lucide-react'
+import { Flag, Info, MessageCircle, RefreshCw, Settings, Target, Tv } from 'lucide-react'
 
 import { useAuth } from '../auth/AuthProvider'
 import { AvisosRanking, CartaoAviso } from '../components/ranking/AvisosRanking'
@@ -116,6 +116,9 @@ export function RankingPage() {
           )}
           <Link to="/ranking/tv" className="botao botao-secundario botao-pequeno">
             <Tv size={18} aria-hidden /> Modo TV
+          </Link>
+          <Link to="/ranking/corrida" className="botao botao-secundario botao-pequeno">
+            <Flag size={18} aria-hidden /> Modo corrida
           </Link>
           {gestao && dados?.config && (
             <button type="button" className="botao botao-secundario botao-pequeno" onClick={() => setConfigAberta(true)}>

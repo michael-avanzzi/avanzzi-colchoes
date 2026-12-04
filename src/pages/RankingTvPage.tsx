@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LogOut, Maximize, X } from 'lucide-react'
+import { Flag, LogOut, Maximize, X } from 'lucide-react'
 
 import { useAuth } from '../auth/AuthProvider'
 import { Logo } from '../components/layout/Logo'
@@ -90,6 +90,9 @@ export function RankingTvPage() {
           <button type="button" className="botao-icone" onClick={telaCheia} aria-label="Tela cheia" title="Tela cheia">
             <Maximize size={20} />
           </button>
+          <Link to="/ranking/corrida" className="botao-icone" aria-label="Modo corrida" title="Modo corrida">
+            <Flag size={20} />
+          </Link>
           {ehTv ? (
             <button type="button" className="botao-icone" onClick={() => void signOut()} aria-label="Sair da conta" title="Sair da conta">
               <LogOut size={20} />

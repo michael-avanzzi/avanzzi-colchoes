@@ -73,3 +73,12 @@ Tela **Entregas** (`/entregas`): vendedor vê só os pedidos dele; Logística, g
 - **Meta do dia da loja** e **meta do mês da loja**: pop-up com confete nas telas Ranking e TV (a do mês com troféu e fanfarra), uma vez por tela, antes dos avisos de vendedores.
 - Meta do dia do vendedor: pop-up e notificação aos 100% e de novo aos 200%, 300%... (quem pula direto para 300% recebe só o de 300%).
 - A mesma notícia vai uma única vez por notificação para vendedores, gerentes e administradores (TV e Logística não recebem push; a TV mostra o pop-up).
+
+## Modo corrida
+
+Tela cheia em `/ranking/corrida` (botão **Modo corrida** no Ranking, ou a bandeira no modo TV). O ranking do mês vira uma corrida:
+
+- Abre com o **replay do mês**, dia a dia (cerca de 1,7 s por dia), e depois fica **ao vivo**, atualizando a cada minuto. O replay se repete sozinho a cada 20 minutos e pode ser chamado no botão ↺.
+- Quando alguém passa alguém, a linha desliza por cima das outras, brilha em verde, quem ficou para trás pisca em vermelho e aparece o letreiro "Ultrapassagem" (ou "Novo líder"), com som. No replay, só a troca de líder tem letreiro e som.
+- Setas ▲/▼ mostram quantas posições cada um ganhou ou perdeu desde o fechamento do dia anterior.
+- Os valores são os mesmos do Ranking (cada dia do replay é o Ranking acumulado do dia 1 até aquele dia). A conta da TV também abre esta tela; os pop-ups de meta aparecem nela quando está ao vivo.

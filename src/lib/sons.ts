@@ -171,3 +171,37 @@ export function tocarMeta() {
   for (const m of [48, 55, 60]) nota(c, mestre, m, t + 0.5, 1.4, { tipo: 'triangle', volume: 0.08, ataque: 0.02 })
   brilho(c, mestre, t + 0.5, 0.9, 0.07)
 }
+
+/** "Vush" de ultrapassagem: ruído subindo + duas notas rápidas. Liderança ganha um acorde no fim. */
+export function tocarUltrapassagem(lideranca = false) {
+  const c = contexto()
+  if (!c || c.state !== 'running' || !somLigado()) return
+  const t = c.currentTime + 0.03
+  const mestre = saida(c, 0.8)
+
+  // ruído passando (filtro passa-banda varrendo do grave ao agudo)
+  const dur = 0.55
+  const tamanho = Math.floor(c.sampleRate * dur)
+  const buffer = c.createBuffer(1, tamanho, c.sampleRate)
+  const dados = buffer.getChannelData(0)
+  for (let i = 0; i < tamanho; i++) dados[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / tamanho)
+  const fonte = c.createBufferSource()
+  fonte.buffer = buffer
+  const filtro = c.createBiquadFilter()
+  filtro.type = 'bandpass'
+  filtro.Q.value = 2.5
+  filtro.frequency.setValueAtTime(300, t)
+  filtro.frequency.exponentialRampToValueAtTime(4200, t + dur)
+  const g = c.createGain()
+  g.gain.value = 0.5
+  fonte.connect(filtro).connect(g).connect(mestre)
+  fonte.start(t)
+
+  // duas notas subindo no fim da passagem
+  nota(c, mestre, 79, t + 0.38, 0.22, { tipo: 'triangle', volume: 0.18 })
+  nota(c, mestre, 84, t + 0.5, 0.5, { tipo: 'triangle', volume: 0.2 })
+  if (lideranca) {
+    for (const m of [60, 64, 67, 72]) nota(c, mestre, m, t + 0.5, 1.2, { tipo: 'sawtooth', volume: 0.05, ataque: 0.04 })
+    brilho(c, mestre, t + 0.5, 1, 0.08)
+  }
+}

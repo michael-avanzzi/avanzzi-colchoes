@@ -8,6 +8,7 @@ import { EntregasPage } from './pages/EntregasPage'
 import { LoginPage } from './pages/LoginPage'
 import { MeuDiaPage } from './pages/MeuDiaPage'
 import { PainelPage } from './pages/PainelPage'
+import { RankingCorridaPage } from './pages/RankingCorridaPage'
 import { RankingPage } from './pages/RankingPage'
 import { RankingTvPage } from './pages/RankingTvPage'
 import { UsuariosPage } from './pages/UsuariosPage'
@@ -25,6 +26,16 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RankingTvPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Modo corrida: o ranking do mês como corrida, também em tela cheia. */}
+          <Route
+            path="/ranking/corrida"
+            element={
+              <ProtectedRoute>
+                <RankingCorridaPage />
               </ProtectedRoute>
             }
           />
