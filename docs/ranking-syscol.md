@@ -78,7 +78,8 @@ Tela **Entregas** (`/entregas`): vendedor vê só os pedidos dele; Logística, g
 
 Tela cheia em `/ranking/corrida` (botão **Modo corrida** no Ranking, ou a bandeira no modo TV). O ranking do mês vira uma corrida:
 
-- Abre com o **replay do mês**, dia a dia (cerca de 1,7 s por dia), e depois fica **ao vivo**, atualizando a cada minuto. O replay se repete sozinho a cada 20 minutos e pode ser chamado no botão ↺.
-- Quando alguém passa alguém, a linha desliza por cima das outras, brilha em verde, quem ficou para trás pisca em vermelho e aparece o letreiro "Ultrapassagem" (ou "Novo líder"), com som. No replay, só a troca de líder tem letreiro e som.
+- Abre mostrando a **última ultrapassagem**: a ordem de antes por um instante e, em seguida, a troca animada (ex.: o 2º pulando para 1º), com o selo "Última ultrapassagem · hoje" (ou o dia em que aconteceu). Depois fica **ao vivo**, atualizando a cada minuto. A última ultrapassagem é mostrada de novo sozinha a cada 20 minutos.
+- O **replay do mês**, dia a dia (cerca de 1,7 s por dia), fica no botão ↺.
+- Quando alguém passa alguém, a linha desliza por cima das outras, brilha em verde, quem ficou para trás pisca em vermelho e aparece o letreiro "Ultrapassagem" (ou "Novo líder"), com som. No replay do mês, só a troca de líder tem letreiro e som.
 - Setas ▲/▼ mostram quantas posições cada um ganhou ou perdeu desde o fechamento do dia anterior.
 - Os valores são os mesmos do Ranking (cada dia do replay é o Ranking acumulado do dia 1 até aquele dia). A conta da TV também abre esta tela; os pop-ups de meta aparecem nela quando está ao vivo.

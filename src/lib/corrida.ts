@@ -80,3 +80,16 @@ export function diasEntre(inicio: string, fim: string) {
   }
   return dias
 }
+
+/**
+ * Índice do último quadro em que a ordem mudou em relação ao anterior (alguém
+ * passou alguém), ou null se a ordem nunca mudou no período.
+ */
+export function ultimaMudanca(quadros: readonly QuadroCorrida[]): number | null {
+  let anterior: string[] = []
+  const ordens = quadros.map((q) => (anterior = classificar(q.corredores, anterior)))
+  for (let i = ordens.length - 1; i > 0; i--) {
+    if (ultrapassagens(ordens[i - 1], ordens[i]).length) return i
+  }
+  return null
+}

@@ -13,6 +13,7 @@ import {
   classificar,
   corredoresDoRanking,
   fraseUltrapassagem,
+  ultimaMudanca,
   ultrapassagens,
   variacaoPosicao,
   type Corredor,
@@ -25,10 +26,12 @@ import { obterQuadrosDaCorrida } from '../services/corrida.service'
 
 /** Tempo de cada dia no replay. */
 const PASSO_MS = 1700
-/** Pausa no último dia do replay antes de entrar ao vivo. */
+/** Pausa no último quadro antes de entrar ao vivo. */
 const PAUSA_FINAL_MS = 3500
-/** A corrida é reprisada sozinha de tempos em tempos (TV parada na tela). */
-const REPLAY_A_CADA_MS = 20 * 60_000
+/** Na abertura, quanto tempo a ordem de antes fica parada antes da ultrapassagem. */
+const ANTES_DA_MUDANCA_MS = 1800
+/** A última ultrapassagem é mostrada de novo de tempos em tempos (TV parada na tela). */
+const REPETIR_A_CADA_MS = 20 * 60_000
 const LETREIRO_MS = 5000
 
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
@@ -36,6 +39,9 @@ const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 const diaMes = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
 
 type Letreiro = { chave: number; texto: string; lideranca: boolean }
+
+/** O que está passando antes do ao vivo: o mês inteiro ou só a última ultrapassagem. */
+type Sequencia = { tipo: 'replay' | 'ultima'; quadros: QuadroCorrida[] }
 
 function useAgora(intervaloMs = 15_000) {
   const [agora, setAgora] = useState(() => new Date())
@@ -74,9 +80,10 @@ function Valor({ valor }: { valor: number }) {
 }
 
 /**
- * Modo corrida: o ranking do mês como uma corrida, em tela cheia. Abre com o
- * replay do mês dia a dia e depois fica ao vivo; quando alguém passa alguém, a
- * linha sobe por cima das outras, brilha e aparece o letreiro da ultrapassagem.
+ * Modo corrida: o ranking do mês como uma corrida, em tela cheia. Abre mostrando
+ * a última ultrapassagem (a ordem de antes e a troca) e depois fica ao vivo; o
+ * replay do mês dia a dia fica no botão ↺. Quando alguém passa alguém, a linha
+ * sobe por cima das outras, brilha e aparece o letreiro da ultrapassagem.
  */
 export function RankingCorridaPage() {
   const { perfil, signOut } = useAuth()
@@ -88,6 +95,7 @@ export function RankingCorridaPage() {
   const som = useSom()
 
   const [quadros, setQuadros] = useState<QuadroCorrida[] | null>(null)
+  const [sequencia, setSequencia] = useState<Sequencia | null>(null)
   const [passo, setPasso] = useState<number | null>(null)
   const [erroReplay, setErroReplay] = useState<string | null>(null)
   const [ordem, setOrdem] = useState<string[]>([])
@@ -102,7 +110,7 @@ export function RankingCorridaPage() {
     return () => document.documentElement.classList.remove('rk-tv-ativo')
   }, [])
 
-  const iniciarReplay = useCallback(async () => {
+  const iniciar = useCallback(async (tipo: Sequencia['tipo']) => {
     if (carregandoReplay.current) return
     carregandoReplay.current = true
     try {
@@ -110,7 +118,11 @@ export function RankingCorridaPage() {
       setQuadros(q)
       setErroReplay(null)
       ordemRef.current = []
-      setPasso(q.length > 1 ? 0 : null)
+      // Última ultrapassagem: a ordem do dia anterior a ela e a ordem do dia dela.
+      const i = tipo === 'ultima' ? ultimaMudanca(q) : null
+      const lista = tipo === 'replay' ? q : i !== null ? [q[i - 1], q[i]] : []
+      setSequencia(lista.length > 1 ? { tipo, quadros: lista } : null)
+      setPasso(lista.length > 1 ? 0 : null)
     } catch (e) {
       setErroReplay(mensagemDeErro(e))
       setPasso(null)
@@ -119,12 +131,12 @@ export function RankingCorridaPage() {
     }
   }, [periodo.inicio, periodo.fim])
 
-  // Replay ao abrir e de novo a cada 20 minutos.
+  // Última ultrapassagem ao abrir e de novo a cada 20 minutos.
   useEffect(() => {
-    const primeira = window.setTimeout(() => void iniciarReplay(), 0)
+    const primeira = window.setTimeout(() => void iniciar('ultima'), 0)
     const t = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void iniciarReplay()
-    }, REPLAY_A_CADA_MS)
+      if (document.visibilityState === 'visible') void iniciar('ultima')
+    }, REPETIR_A_CADA_MS)
     return () => {
       window.clearTimeout(primeira)
       window.clearInterval(t)
@@ -133,26 +145,32 @@ export function RankingCorridaPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [periodo.inicio])
 
-  // Avança o replay um dia por vez; no fim, entra ao vivo.
+  // Avança um quadro por vez; no fim, entra ao vivo.
   useEffect(() => {
-    if (passo === null || !quadros) return
-    const ultimo = passo >= quadros.length - 1
-    const t = window.setTimeout(() => setPasso(ultimo ? null : passo + 1), ultimo ? PAUSA_FINAL_MS : PASSO_MS)
+    if (passo === null || !sequencia) return
+    const ultimo = passo >= sequencia.quadros.length - 1
+    const espera = ultimo ? PAUSA_FINAL_MS : sequencia.tipo === 'ultima' ? ANTES_DA_MUDANCA_MS : PASSO_MS
+    const t = window.setTimeout(() => setPasso(ultimo ? null : passo + 1), espera)
     return () => window.clearTimeout(t)
-  }, [passo, quadros])
+  }, [passo, sequencia])
 
-  const replay = passo !== null && quadros !== null
+  const emSequencia = passo !== null && sequencia !== null
+  const replay = emSequencia && sequencia.tipo === 'replay'
   const corredores: Corredor[] | null = useMemo(() => {
-    if (passo !== null && quadros) return quadros[passo].corredores
+    if (passo !== null && sequencia) return sequencia.quadros[passo].corredores
     return dados ? corredoresDoRanking(dados) : null
-  }, [passo, quadros, dados])
+  }, [passo, sequencia, dados])
 
   // Ordem do fechamento do dia anterior, para as setas de sobe/desce.
   const referencia = useMemo(() => {
-    if (!quadros) return null
-    const q = passo !== null ? quadros[passo - 1] : quadros.length > 1 ? quadros[quadros.length - 2] : undefined
+    const q =
+      passo !== null && sequencia
+        ? sequencia.quadros[passo - 1]
+        : quadros && quadros.length > 1
+          ? quadros[quadros.length - 2]
+          : undefined
     return q ? classificar(q.corredores) : null
-  }, [passo, quadros])
+  }, [passo, sequencia, quadros])
 
   // Nova ordem: anima quem passou quem.
   useEffect(() => {
@@ -172,8 +190,8 @@ export function RankingCorridaPage() {
       setCairam(new Set())
     }, 1800)
 
-    // No replay só a troca de líder ganha letreiro e som; ao vivo, toda ultrapassagem.
-    const destaque = [...lista].sort((a, b) => a.para - b.para).find((u) => passo === null || u.para === 0)
+    // No replay do mês só a troca de líder ganha letreiro e som; nos outros casos, toda ultrapassagem.
+    const destaque = [...lista].sort((a, b) => a.para - b.para).find((u) => !replay || u.para === 0)
     if (destaque) {
       const nomes = new Map(corredores.map((c) => [c.id, c.nome]))
       setLetreiro({
@@ -204,7 +222,10 @@ export function RankingCorridaPage() {
   const maximo = Math.max(lider?.valor ?? 0, 1)
   // Ordem fixa no DOM (por id) para as linhas deslizarem em vez de serem recriadas.
   const porId = [...lista].sort((a, b) => a.id.localeCompare(b.id))
-  const diaAtual = replay ? quadros[passo].dia : hoje
+  const diaAtual = emSequencia ? sequencia.quadros[passo].dia : hoje
+  const indiceDia = quadros ? quadros.findIndex((q) => q.dia === diaAtual) : -1
+  // Na "última ultrapassagem" o rótulo mostra o dia em que ela aconteceu.
+  const diaDaMudanca = sequencia?.tipo === 'ultima' ? sequencia.quadros[1].dia : null
 
   return (
     <div className="rk-tv cr-tela">
@@ -222,6 +243,10 @@ export function RankingCorridaPage() {
             <span className="cr-replay">
               Replay · dia <strong>{diaMes(diaAtual)}</strong>
             </span>
+          ) : emSequencia && diaDaMudanca ? (
+            <span className="cr-replay">
+              Última ultrapassagem · <strong>{diaDaMudanca === hoje ? 'hoje' : diaMes(diaDaMudanca)}</strong>
+            </span>
           ) : (
             <span className="cr-aovivo">
               <span className="cr-ponto" aria-hidden /> Ao vivo
@@ -237,7 +262,7 @@ export function RankingCorridaPage() {
           <button
             type="button"
             className="botao-icone"
-            onClick={() => void iniciarReplay()}
+            onClick={() => void iniciar('replay')}
             aria-label="Ver o replay do mês"
             title="Ver o replay do mês"
           >
@@ -319,8 +344,8 @@ export function RankingCorridaPage() {
           {quadros.map((q, i) => (
             <span
               key={q.dia}
-              className={`cr-rodada ${replay ? (i <= passo ? 'cr-rodada-feita' : '') : 'cr-rodada-feita'} ${
-                (replay ? i === passo : i === quadros.length - 1) ? 'cr-rodada-atual' : ''
+              className={`cr-rodada ${i <= indiceDia || indiceDia < 0 ? 'cr-rodada-feita' : ''} ${
+                i === (indiceDia < 0 ? quadros.length - 1 : indiceDia) ? 'cr-rodada-atual' : ''
               }`}
             >
               {q.dia.slice(8, 10)}
@@ -336,7 +361,7 @@ export function RankingCorridaPage() {
         </div>
       )}
 
-      {!replay && <AvisosRanking dados={dados} />}
+      {!emSequencia && <AvisosRanking dados={dados} />}
     </div>
   )
 }

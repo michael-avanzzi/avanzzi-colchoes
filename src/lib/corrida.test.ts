@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { classificar, diasEntre, fraseUltrapassagem, ultrapassagens, variacaoPosicao, type Corredor } from './corrida'
+import { classificar, diasEntre, ultimaMudanca, fraseUltrapassagem, ultrapassagens, variacaoPosicao, type Corredor } from './corrida'
 
 const c = (id: string, valor: number, nome = id): Corredor => ({ id, nome, foto_path: null, valor })
 const nomes: Record<string, string> = { a: 'Ana Souza', b: 'Bia Lima', c: 'Caio Reis', d: 'Duda Melo' }
@@ -37,5 +37,19 @@ describe('diasEntre', () => {
   it('lista os dias do período', () => {
     expect(diasEntre('2026-11-29', '2026-12-02')).toEqual(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02'])
     expect(diasEntre('2026-12-01', '2026-12-01')).toEqual(['2026-12-01'])
+  })
+})
+
+describe('ultimaMudanca', () => {
+  const q = (dia: string, ...v: [string, number][]) => ({ dia, corredores: v.map(([id, valor]) => c(id, valor)) })
+  it('acha o último dia em que alguém passou alguém', () => {
+    const quadros = [
+      q('01', ['a', 10], ['b', 5]),
+      q('02', ['a', 10], ['b', 20]), // b passa a
+      q('03', ['a', 15], ['b', 25]), // ninguém passa
+    ]
+    expect(ultimaMudanca(quadros)).toBe(1)
+    expect(ultimaMudanca(quadros.slice(0, 1))).toBeNull()
+    expect(ultimaMudanca([q('01', ['a', 10], ['b', 5]), q('02', ['a', 11], ['b', 6])])).toBeNull()
   })
 })
